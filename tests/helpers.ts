@@ -21,15 +21,43 @@ export const modules: CodecModules = Object.fromEntries(
   names.map((name) => [name, new WebAssembly.Module(readFileSync(join(root, 'src/codecs/wasm', `${name}.wasm`)))]),
 );
 
-const ffmpegVersion = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
-export const hasFfmpeg = ffmpegVersion.status === 0;
+export const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 
 /**
  * Whether this ffmpeg stops an M4A file at the sample the file says to stop at.
- * ffmpeg 6 starts on the right sample and plays the last AAC frame to its end,
- * up to 1023 samples of silence too long; newer versions cut it where the file says.
+ * Every version starts on the right sample. Up to version 8, ffmpeg then plays
+ * the last AAC frame whole, up to 1023 samples of silence too long; from
+ * version 9 it cuts the frame where the file says. The test asks ffmpeg itself,
+ * with a file of ffmpeg's own making, so Raqim's writer is not its own judge.
  */
-export const cutsM4aEnd = Number(/ffmpeg version n?(\d+)/.exec(ffmpegVersion.stdout ?? '')?.[1] ?? 0) >= 7;
+export const cutsM4aEnd = hasFfmpeg && madeByFfmpegPlaysExactly();
+
+function madeByFfmpegPlaysExactly(): boolean {
+  const path = join(outDir, 'made-by-ffmpeg.m4a');
+  const samples = 30_000; // not a whole number of AAC frames
+  const made = spawnSync('ffmpeg', [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=44100',
+    '-frames:a',
+    '30',
+    '-af',
+    `atrim=end_sample=${samples}`,
+    '-c:a',
+    'aac',
+    path,
+  ]);
+  if (made.status !== 0) return false;
+  const played = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-'], {
+    maxBuffer: 1 << 26,
+  });
+  return played.status === 0 && played.stdout.length / 4 === samples;
+}
 
 /** The length a decoded M4A must have: exact where ffmpeg cuts the end, within one AAC frame where it does not. */
 export function expectM4aLength(decoded: number, source: number): void {
