@@ -86,12 +86,21 @@ export class AacEncoder {
 
     const configAt = this.codec.call('rq_aac_config', this.handle);
     const configSize = this.codec.call('rq_aac_config_size', this.handle);
+    const frameLength = this.codec.call('rq_aac_frame_length', this.handle);
+    const delay = this.codec.call('rq_aac_delay', this.handle);
+
+    // The encoder gives a unit or two past the end of the sound while it empties. A decoder has the last
+    // sample once it has the unit that sample is in, so the units after that one only add silence to a
+    // player that does not read where the file says to stop.
+    const needed = Math.ceil((delay + this.inputFrames) / frameLength);
+    if (this.accessUnits.length > needed) this.accessUnits.length = needed;
+
     const result: AacResult = {
       accessUnits: this.accessUnits,
       config: new Uint8Array(this.codec.memory.buffer, configAt, configSize).slice(),
       sampleRate: this.sampleRate,
-      frameLength: this.codec.call('rq_aac_frame_length', this.handle),
-      delay: this.codec.call('rq_aac_delay', this.handle),
+      frameLength,
+      delay,
       inputFrames: this.inputFrames,
     };
     this.close();

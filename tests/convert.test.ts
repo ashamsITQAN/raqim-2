@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { bytesSource } from '../src/audio/bytes';
 import { encode, keptFramesOf, openSource, sourceKindOf, type Target } from '../src/convert/convert';
 import type { FileTags } from '../src/standard/tags';
-import { decode, ffmpeg, hasFfmpeg, lagOf, makeSound, makeWav, modules, mono, probe, surah, writeOut } from './helpers';
+import { decode, expectM4aLength, ffmpeg, hasFfmpeg, lagOf, makeSound, makeWav, modules, mono, probe, surah, writeOut } from './helpers';
 
 const tags: FileTags = {
   title: '001 - Al-Fatihah (The Opening) سورة الفاتحة',
@@ -70,7 +70,8 @@ describe.skipIf(!hasFfmpeg)('a copy from a WAV source', () => {
   it('M4A: the sound starts at the sample the source starts at, and is as long, at every bitrate', () => {
     for (const kbps of [64, 128, 256, 320]) {
       const played = decode(copyOf(wav, 'stereo44', m4a(kbps)).path);
-      expect([kbps, lagOf(original, played), played.length]).toEqual([kbps, 0, original.length]);
+      expect([kbps, lagOf(original, played)]).toEqual([kbps, 0]);
+      expectM4aLength(played.length, original.length);
     }
   });
 
@@ -103,6 +104,30 @@ describe.skipIf(!hasFfmpeg)('a copy from a WAV source', () => {
   });
 });
 
+describe.skipIf(!hasFfmpeg)('the last sound of a recording', () => {
+  // Sound right up to the last sample: nothing of it may be cut, in either format.
+  const sound = makeSound(44100, 7.3, 2, false);
+  const wav = makeWav(sound, 44100, 16);
+  const original = mono(sound);
+  const loudness = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+
+  it('is in the copy, where it is in the source', () => {
+    for (const target of [m4a(128), mp3(128)]) {
+      const played = decode(copyOf(wav, 'to-the-end', target, null).path);
+      const end = original.length;
+      // The last tenth of a second, compared with the same stretch of the source.
+      const tail = played.subarray(end - 4410, end);
+      const sourceTail = original.subarray(end - 4410, end);
+      expect(played.length).toBeGreaterThanOrEqual(end);
+      expect(loudness(tail) / loudness(sourceTail)).toBeGreaterThan(0.7);
+      const fit =
+        tail.reduce((sum, value, index) => sum + value * (sourceTail[index] ?? 0), 0) /
+        (loudness(tail) * loudness(sourceTail) * tail.length);
+      expect([target.format, fit > 0.8]).toEqual([target.format, true]);
+    }
+  });
+});
+
 describe.skipIf(!hasFfmpeg)('other WAV sources', () => {
   it('a mono source becomes a stereo copy that lines up', () => {
     const sound = makeSound(22050, 8, 1);
@@ -121,7 +146,8 @@ describe.skipIf(!hasFfmpeg)('other WAV sources', () => {
       [32, true],
     ] as const) {
       const played = decode(copyOf(makeWav(sound, 48000, bits, float), `depth${bits}${float ? 'f' : ''}`, m4a(256)).path);
-      expect([bits, float, lagOf(original, played), played.length]).toEqual([bits, float, 0, original.length]);
+      expect([bits, float, lagOf(original, played)]).toEqual([bits, float, 0]);
+      expectM4aLength(played.length, original.length);
     }
   });
 
@@ -143,7 +169,7 @@ describe.skipIf(!hasFfmpeg)('MP3 and FLAC sources', () => {
     ffmpeg(['-i', wavPath, '-c:a', 'libmp3lame', '-b:a', '320k', path]);
     const played = decode(copyOf(readFileSync(path), 'from-mp3', m4a(128)).path);
     expect(lagOf(original, played)).toBe(0);
-    expect(played.length).toBe(original.length);
+    expectM4aLength(played.length, original.length);
   });
 
   it('an MP3 that does not record its padding gives a copy that plays as that MP3 plays', () => {
@@ -168,7 +194,8 @@ describe.skipIf(!hasFfmpeg)('MP3 and FLAC sources', () => {
       const path = writeOut(`source-${format}.flac`, []);
       ffmpeg(['-i', wavPath, '-c:a', 'flac', '-sample_fmt', format, path]);
       const played = decode(copyOf(readFileSync(path), `from-flac-${format}`, m4a(128)).path);
-      expect([format, lagOf(original, played), played.length]).toEqual([format, 0, original.length]);
+      expect([format, lagOf(original, played)]).toEqual([format, 0]);
+      expectM4aLength(played.length, original.length);
     }
   });
 });

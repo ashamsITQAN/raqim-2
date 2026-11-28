@@ -21,7 +21,24 @@ export const modules: CodecModules = Object.fromEntries(
   names.map((name) => [name, new WebAssembly.Module(readFileSync(join(root, 'src/codecs/wasm', `${name}.wasm`)))]),
 );
 
-export const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
+const ffmpegVersion = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
+export const hasFfmpeg = ffmpegVersion.status === 0;
+
+/**
+ * Whether this ffmpeg stops an M4A file at the sample the file says to stop at.
+ * ffmpeg 6 starts on the right sample and plays the last AAC frame to its end,
+ * up to 1023 samples of silence too long; newer versions cut it where the file says.
+ */
+export const cutsM4aEnd = Number(/ffmpeg version n?(\d+)/.exec(ffmpegVersion.stdout ?? '')?.[1] ?? 0) >= 7;
+
+/** The length a decoded M4A must have: exact where ffmpeg cuts the end, within one AAC frame where it does not. */
+export function expectM4aLength(decoded: number, source: number): void {
+  if (cutsM4aEnd) {
+    if (decoded !== source) throw new Error(`The copy plays ${decoded} samples; its source has ${source}.`);
+  } else if (decoded < source || decoded - source >= 1024) {
+    throw new Error(`The copy plays ${decoded} samples; its source has ${source}, and one AAC frame is 1024.`);
+  }
+}
 
 /** A repeatable stream of numbers from -1 to 1. */
 function noise(seed: number): () => number {
@@ -37,7 +54,7 @@ function noise(seed: number): () => number {
  * under 6 kHz. The right channel is the left at half the level, or its own
  * noise when `wide` is set.
  */
-export function makeSound(sampleRate: number, seconds: number, channels: 1 | 2): Float32Array[] {
+export function makeSound(sampleRate: number, seconds: number, channels: 1 | 2, quietEnds = true): Float32Array[] {
   const frames = Math.round(sampleRate * seconds);
   const next = noise(7);
   const left = new Float32Array(frames);
@@ -50,8 +67,8 @@ export function makeSound(sampleRate: number, seconds: number, channels: 1 | 2):
     window[index % width] = value;
     left[index] = (sum / width) * 0.5;
   }
-  // Half a second of silence at each end, as a recording has.
-  const quiet = Math.round(sampleRate / 2);
+  // Half a second of silence at each end, as a recording has; none when the ends themselves are looked at.
+  const quiet = quietEnds ? Math.round(sampleRate / 2) : 0;
   for (let index = 0; index < quiet; index++) {
     left[index] = 0;
     left[frames - 1 - index] = 0;

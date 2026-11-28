@@ -11,9 +11,18 @@
 # checksums below. The compiler is Zig's C compiler, pinned; the script installs
 # it into encoders/.venv when `zig` is not at that version already.
 #
-# Usage: sh encoders/build.sh            build what is missing or changed
-#        sh encoders/build.sh --check    also compare the result with wasm.sha256
+# The same sources give the same bytes on every machine and on every day: the
+# order of the files is fixed, and no date is written into the result.
+#
+# Usage: sh encoders/build.sh            build into src/codecs/wasm, and record the checksums
+#        sh encoders/build.sh --check    build everything afresh, somewhere else, and compare it
+#                                        with src/codecs/wasm and with encoders/wasm.sha256
 set -eu
+
+# The order files are listed in is the order they are linked in.
+export LC_ALL=C
+# FDK AAC writes the day it was built into itself; this gives every build the same day.
+export SOURCE_DATE_EPOCH=0
 
 ZIG_VERSION=0.14.1
 LAME_URL=https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
@@ -27,9 +36,19 @@ DR_FLAC_SHA256=bd569c910a7c465e481fd50af84e2871e81e2154e30ac510d98f953cc0d5a546
 
 here=$(cd "$(dirname "$0")" && pwd)
 vendor=$here/vendor
-objects=$here/.build
-out=$here/../src/codecs/wasm
-mkdir -p "$vendor" "$objects" "$out"
+kept=$here/../src/codecs/wasm
+files="mp3-encoder.wasm aac-encoder.wasm mp3-decoder.wasm flac-decoder.wasm"
+
+if [ "${1:-}" = "--check" ]; then
+    check=1
+    objects=$here/.build/check
+    out=$here/.build/check/wasm
+else
+    check=0
+    objects=$here/.build
+    out=$kept
+fi
+mkdir -p "$vendor" "$objects/aac" "$out"
 
 # --- the compiler -----------------------------------------------------------
 if command -v zig >/dev/null 2>&1 && [ "$(zig version)" = "$ZIG_VERSION" ]; then
@@ -71,20 +90,21 @@ $cc -w -DHAVE_CONFIG_H -I"$here/src/lame-config" -I"$lame/include" -I"$lame/libm
     $lame_sources "$here/src/mp3_encoder.c" $link -o "$out/mp3-encoder.wasm"
 
 # --- FDK AAC ----------------------------------------------------------------
-# The encoder and the libraries it is linked with. One object per source file,
-# several at a time, because the library is large.
+# The encoder and the libraries it is linked with. One object for each source
+# file, several at a time, because the library is large.
 fdk=$vendor/fdk-aac
-fdk_include=$(for dir in "$fdk"/lib*/include; do printf ' -I%s' "$dir"; done)
-mkdir -p "$objects/aac"
+fdk_flags="-w -DSUPPRESS_BUILD_DATE_INFO $(for dir in "$fdk"/lib*/include; do printf ' -I%s' "$dir"; done)"
+fdk_sources=$(for lib in libAACenc libFDK libSYS libMpegTPEnc libSBRenc libPCMutils libSACenc; do ls "$fdk/$lib"/src/*.cpp; done)
 echo "aac-encoder.wasm"
-for lib in libAACenc libFDK libSYS libMpegTPEnc libSBRenc libPCMutils libSACenc; do
-    ls "$fdk/$lib"/src/*.cpp
-done | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)" -I{} sh -c '
-    object="$1/aac/$(basename "$(dirname "$(dirname "$2")")")_$(basename "$2" .cpp).o"
-    [ -f "$object" ] && [ "$object" -nt "$2" ] || $3 -w $4 -c "$2" -o "$object"
-' build "$objects" {} "$cxx" "$fdk_include"
-$cc -w $fdk_include -c "$here/src/aac_encoder.c" -o "$objects/aac/raqim_aac_encoder.o"
-$cxx "$objects"/aac/*.o $link -o "$out/aac-encoder.wasm"
+echo "$fdk_sources" | xargs -P "$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)" -I{} sh -c '
+    $3 $4 -c "$2" -o "$1/aac/$(basename "$(dirname "$(dirname "$2")")")_$(basename "$2" .cpp).o"
+' build "$objects" {} "$cxx" "$fdk_flags"
+$cc $fdk_flags -c "$here/src/aac_encoder.c" -o "$objects/aac/raqim_aac_encoder.o"
+# Linked from the list of sources, in its order, so an object left from another build is never taken.
+fdk_objects=$(for source in $fdk_sources; do
+    printf ' %s/aac/%s_%s.o' "$objects" "$(basename "$(dirname "$(dirname "$source")")")" "$(basename "$source" .cpp)"
+done)
+$cxx $fdk_objects "$objects/aac/raqim_aac_encoder.o" $link -o "$out/aac-encoder.wasm"
 
 # --- the decoders -----------------------------------------------------------
 echo "mp3-decoder.wasm"
@@ -93,10 +113,21 @@ echo "flac-decoder.wasm"
 $cc -w -I"$vendor" "$here/src/flac_decoder.c" $link -o "$out/flac-decoder.wasm"
 
 # --- the result -------------------------------------------------------------
-( cd "$out" && sha256sum mp3-encoder.wasm aac-encoder.wasm mp3-decoder.wasm flac-decoder.wasm ) > "$objects/wasm.sha256"
-if [ "${1:-}" = "--check" ]; then
-    diff "$here/wasm.sha256" "$objects/wasm.sha256" && echo "The four files match encoders/wasm.sha256."
+# A build day inside a file would make it differ from one day to the next.
+for file in $files; do
+    if grep -a -q -E '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [ 0-9][0-9] 20[0-9][0-9]' "$out/$file"; then
+        echo "$file has a build date in it" >&2
+        exit 1
+    fi
+done
+
+if [ "$check" = 1 ]; then
+    ( cd "$out" && sha256sum $files ) > "$objects/built.sha256"
+    ( cd "$kept" && sha256sum $files ) > "$objects/kept.sha256"
+    diff "$here/wasm.sha256" "$objects/built.sha256" || { echo "A fresh build differs from encoders/wasm.sha256." >&2; exit 1; }
+    diff "$here/wasm.sha256" "$objects/kept.sha256" || { echo "src/codecs/wasm differs from encoders/wasm.sha256." >&2; exit 1; }
+    echo "A fresh build, src/codecs/wasm and encoders/wasm.sha256 all agree."
 else
-    cp "$objects/wasm.sha256" "$here/wasm.sha256"
-    ( cd "$out" && ls -l *.wasm )
+    ( cd "$out" && sha256sum $files ) > "$here/wasm.sha256"
+    ( cd "$out" && ls -l $files )
 fi
