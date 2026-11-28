@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A name, a code or a tag should be different
+    url: https://github.com/marqoom-specs/specs/issues/new?template=edit.yml
+    about: The names, codes and tags Raqim writes come from the Marqoom audio standard. Suggest a change to the standard there.
+  - name: A reciter is missing from the registry
+    url: https://github.com/marqoom-specs/specs/issues/new
+    about: The reciter registry is part of the standard. Propose the reciter's code and names there.

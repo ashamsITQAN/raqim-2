@@ -1,0 +1,22 @@
+[
+  {"code":"qalun_an_nafi","short_code":"Na-Qa","file_code":"qalun-an-nafi","qiraah":"nafi","rawi":"qalun","ar":"قالون عن نافع","en":"Qalun an Nafi"},
+  {"code":"warsh_an_nafi","short_code":"Na-Wa","file_code":"warsh-an-nafi","qiraah":"nafi","rawi":"warsh","ar":"ورش عن نافع","en":"Warsh an Nafi"},
+  {"code":"bazzi_an_ibn_kathir","short_code":"Ik-Ba","file_code":"bazzi-an-ibn-kathir","qiraah":"ibn_kathir","rawi":"bazzi","ar":"البزي عن ابن كثير","en":"Al-Bazzi an Ibn Kathir"},
+  {"code":"qunbul_an_ibn_kathir","short_code":"Ik-Qn","file_code":"qunbul-an-ibn-kathir","qiraah":"ibn_kathir","rawi":"qunbul","ar":"قنبل عن ابن كثير","en":"Qunbul an Ibn Kathir"},
+  {"code":"duri_an_abu_amr","short_code":"Ab-Do","file_code":"duri-an-abu-amr","qiraah":"abu_amr","rawi":"duri","ar":"الدوري عن أبي عمرو","en":"Al-Duri an Abi Amr"},
+  {"code":"susi_an_abu_amr","short_code":"Ab-So","file_code":"susi-an-abu-amr","qiraah":"abu_amr","rawi":"susi","ar":"السوسي عن أبي عمرو","en":"Al-Susi an Abi Amr"},
+  {"code":"hisham_an_ibn_amir","short_code":"Ia-Hs","file_code":"hisham-an-ibn-amir","qiraah":"ibn_amir","rawi":"hisham","ar":"هشام عن ابن عامر","en":"Hisham an Ibn Amir"},
+  {"code":"ibn_dhakwan_an_ibn_amir","short_code":"Ia-Dz","file_code":"ibn-dhakwan-an-ibn-amir","qiraah":"ibn_amir","rawi":"ibn_dhakwan","ar":"ابن ذكوان عن ابن عامر","en":"Ibn Dhakwan an Ibn Amir"},
+  {"code":"shubah_an_asim","short_code":"As-Sh","file_code":"shubah-an-asim","qiraah":"asim","rawi":"shubah","ar":"شعبة عن عاصم","en":"Shubah an Asim"},
+  {"code":"hafs_an_asim","short_code":"As-Hf","file_code":"hafs-an-asim","qiraah":"asim","rawi":"hafs","ar":"حفص عن عاصم","en":"Hafs an Asim"},
+  {"code":"khalaf_an_hamzah","short_code":"Hz-Kh","file_code":"khalaf-an-hamzah","qiraah":"hamzah","rawi":"khalaf","ar":"خلف عن حمزة","en":"Khalaf an Hamzah"},
+  {"code":"khallad_an_hamzah","short_code":"Hz-Kl","file_code":"khallad-an-hamzah","qiraah":"hamzah","rawi":"khallad","ar":"خلاد عن حمزة","en":"Khallad an Hamzah"},
+  {"code":"duri_an_kisai","short_code":"Ks-Do","file_code":"duri-an-kisai","qiraah":"kisai","rawi":"duri","ar":"الدوري عن الكسائي","en":"Al-Duri an al-Kisai"},
+  {"code":"abu_al_harith_an_kisai","short_code":"Ks-Ah","file_code":"abu-al-harith-an-kisai","qiraah":"kisai","rawi":"abu_al_harith","ar":"أبو الحارث عن الكسائي","en":"Abu al-Harith an al-Kisai"},
+  {"code":"ibn_wardan_an_abu_jafar","short_code":"Aj-Wd","file_code":"ibn-wardan-an-abu-jafar","qiraah":"abu_jafar","rawi":"ibn_wardan","ar":"ابن وردان عن أبي جعفر","en":"Ibn Wardan an Abi Jafar"},
+  {"code":"ibn_jammaz_an_abu_jafar","short_code":"Aj-Jz","file_code":"ibn-jammaz-an-abu-jafar","qiraah":"abu_jafar","rawi":"ibn_jammaz","ar":"ابن جماز عن أبي جعفر","en":"Ibn Jammaz an Abi Jafar"},
+  {"code":"ruways_an_yaqub","short_code":"Yq-Rs","file_code":"ruways-an-yaqub","qiraah":"yaqub","rawi":"ruways","ar":"رويس عن يعقوب","en":"Ruways an Yaqub"},
+  {"code":"rawh_an_yaqub","short_code":"Yq-Rh","file_code":"rawh-an-yaqub","qiraah":"yaqub","rawi":"rawh","ar":"روح عن يعقوب","en":"Rawh an Yaqub"},
+  {"code":"ishaq_an_khalaf_al_ashir","short_code":"Kh-Is","file_code":"ishaq-an-khalaf-al-ashir","qiraah":"khalaf_al_ashir","rawi":"ishaq","ar":"إسحاق عن خلف العاشر","en":"Ishaq an Khalaf"},
+  {"code":"idris_an_khalaf_al_ashir","short_code":"Kh-Id","file_code":"idris-an-khalaf-al-ashir","qiraah":"khalaf_al_ashir","rawi":"idris","ar":"إدريس عن خلف العاشر","en":"Idris an Khalaf"}
+]

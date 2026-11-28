@@ -1,0 +1,8 @@
+# Marqoom's own checks for Quranic terms: the data files Raqim carries, and the names in its code.
+# https://marqoom-specs.com/docs/tools/quranic-terminology-lint
+repos:
+  - repo: https://github.com/marqoom-specs/quranic-terminology-lint
+    rev: v0.5.0
+    hooks:
+      - id: quranic-data
+      - id: quranic-terminology

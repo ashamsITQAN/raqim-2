@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+
+# Codec sources and build objects; the built .wasm files are in src/codecs/wasm
+encoders/vendor/
+encoders/.build/
+encoders/.venv/
+
+# The docs' typeface is fetched for the build, never committed (see scripts/fetch-fonts.mjs)
+src/app/fonts/
+
+# Local test output
+tests/.out/

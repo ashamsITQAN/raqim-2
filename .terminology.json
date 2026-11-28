@@ -1,0 +1,4 @@
+{
+  "external_names": ["(qasr|tawassut)[_-]al[_-]munfasil"],
+  "_comment": "qasr_al_munfasil and tawassut_al_munfasil are codes of the standard's own wajh registry (https://marqoom-specs.com/docs/terms/registries#wajh). Quranic Terminology Lint v0.5.0 does not read that registry yet, so it takes them for another spelling of madd_munfasil."
+}

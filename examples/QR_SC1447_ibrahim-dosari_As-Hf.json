@@ -1,0 +1,132 @@
+{
+  "standard": {
+    "name": "Quranic audio data standard",
+    "version": "v0.1",
+    "url": "https://marqoom-specs.com/docs/audio"
+  },
+  "written_by": {
+    "name": "Raqim",
+    "version": "2.0.0"
+  },
+  "reciter": {
+    "code": "ibrahim-dosari",
+    "name": {
+      "ar": "إبراهيم الدوسري",
+      "en": "Ibrahim Aldosari"
+    },
+    "sources": null,
+    "country": null,
+    "birth_year": null
+  },
+  "recitation": {
+    "reciter": "ibrahim-dosari",
+    "qiraah": "asim",
+    "riwayahs": ["hafs_an_asim"],
+    "style": "murattal",
+    "sources": null,
+    "recorded": {
+      "year": 1447,
+      "calendar": "hijri",
+      "place": null,
+      "occasion": null
+    },
+    "producer": {
+      "code": "SC",
+      "name": "المركز السعودي للتلاوات"
+    },
+    "owner": null,
+    "license": null,
+    "tariq": null,
+    "wajh": ["tawassut_al_munfasil"],
+    "pace": null
+  },
+  "audio_files": [
+    {
+      "file_name": "QR_SC1447_ibrahim-dosari_As-Hf_mdd_128kbps_FX_001.mp3",
+      "scope": "surah",
+      "surah_number": 1,
+      "format": "mp3",
+      "bitrate_kbps": 128,
+      "sha256": "6c7a06f5549aab04ddccce9485be645ab5863a03974550bfa6a2f50fce25874e",
+      "urls": null,
+      "duration_ms": 4000,
+      "size_bytes": 72371,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "effects": true,
+      "made_from": {
+        "sha256": "6390f0da637255ac415262e1b92e7278b4f7347501dbee2cc11194d477efc6fc",
+        "how": "retagged"
+      }
+    },
+    {
+      "file_name": "QR_SC1447_ibrahim-dosari_As-Hf_mdd_64kbps_FX_002.mp3",
+      "scope": "surah",
+      "surah_number": 2,
+      "format": "mp3",
+      "bitrate_kbps": 64,
+      "sha256": "413997b1d8e1a84da3ec357adb935c64c293469171b53fc522f0ced849a0b44c",
+      "urls": null,
+      "duration_ms": 5000,
+      "size_bytes": 47702,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "effects": true,
+      "made_from": {
+        "sha256": "e622fe6c59d5ca641f7b1b4ce11f908d3d1b41d68fc0b65551e1138012b9c382",
+        "how": "retagged"
+      }
+    },
+    {
+      "file_name": "QR_SC1447_ibrahim-dosari_As-Hf_mdd_33kbps_FX_018.mp3",
+      "scope": "surah",
+      "surah_number": 18,
+      "format": "mp3",
+      "bitrate_kbps": 33,
+      "sha256": "6eaee855a254126096b010461d82301c0fcb7eb9bb6951d56eb562aa1ea13c98",
+      "urls": null,
+      "duration_ms": 4000,
+      "size_bytes": 24033,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "effects": true,
+      "made_from": {
+        "sha256": "ac07d4c6c0afb06da180698bc03431c4d21292d4062a7c04d72874e2b3646492",
+        "how": "retagged"
+      }
+    },
+    {
+      "file_name": "QR_SC1447_ibrahim-dosari_As-Hf_mdd_128kbps_FX_036.mp3",
+      "scope": "surah",
+      "surah_number": 36,
+      "format": "mp3",
+      "bitrate_kbps": 128,
+      "sha256": "75af974618a7d10dd0af790d12c408cd4003893b52889b955260d4c58f16b79e",
+      "urls": null,
+      "duration_ms": 3000,
+      "size_bytes": 56049,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "effects": true,
+      "made_from": {
+        "sha256": "189bda529a3fbf292e3601251bd821f809b846df3a2813973b12fabea576b88e",
+        "how": "retagged"
+      }
+    },
+    {
+      "file_name": "QR_SC1447_ibrahim-dosari_As-Hf_mdd_96kbps_FX_114.m4a",
+      "scope": "surah",
+      "surah_number": 114,
+      "format": "m4a",
+      "bitrate_kbps": 96,
+      "sha256": "7b2d2cabc338f44b4a7266567df808c2c4db1037c0e6dca2a33b0b928584b56c",
+      "urls": null,
+      "duration_ms": 3000,
+      "size_bytes": 37693,
+      "sample_rate_hz": 44100,
+      "channels": 2,
+      "effects": true,
+      "made_from": null
+    }
+  ]
+}

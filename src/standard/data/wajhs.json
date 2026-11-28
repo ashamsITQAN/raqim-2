@@ -1,0 +1,7 @@
+[
+  {"code":"qasr_al_munfasil","short_code":"qsr","file_code":"qasr-al-munfasil","kind":"wajh","excludes":["tawassut_al_munfasil"],"ar":"قصر المنفصل","en":"Qasr of the madd munfasil"},
+  {"code":"tawassut_al_munfasil","short_code":"mdd","file_code":"tawassut-al-munfasil","kind":"wajh","excludes":["qasr_al_munfasil"],"ar":"توسط المنفصل","en":"Tawassut of the madd munfasil"},
+  {"code":"silat_meem_al_jama","short_code":"wmim","file_code":"silat-meem-al-jama","kind":"wajh","excludes":["sukun_meem_al_jama"],"ar":"صلة ميم الجمع","en":"Silah of mim al-jama"},
+  {"code":"sukun_meem_al_jama","short_code":"smim","file_code":"sukun-meem-al-jama","kind":"wajh","excludes":["silat_meem_al_jama"],"ar":"سكون ميم الجمع","en":"Sukun of mim al-jama"},
+  {"code":"jama","short_code":"jmea","file_code":"jama","kind":"jama","excludes":[],"ar":"الجمع","en":"Jama: all the wajhs together"}
+]

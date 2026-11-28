@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Raqim | رقيم</title>
+    <meta
+      name="description"
+      content="Raqim prepares the audio files of a Quran recitation to the Marqoom audio standard: it names them, writes their tags and makes the copies you publish. The files stay on your device."
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:title" content="Raqim | رقيم" />
+    <meta
+      property="og:description"
+      content="Names, tags and copies for the audio files of a Quran recitation, by the Marqoom audio standard."
+    />
+    <script>
+      // Set the theme and the language before the first paint, so the page does not flash.
+      (() => {
+        try {
+          const theme = localStorage.getItem('raqim.theme');
+          const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          // A link can ask for a language (?lang=ar); otherwise the one chosen before, then the browser's.
+          const asked = new URLSearchParams(location.search).get('lang');
+          if (asked === 'ar' || asked === 'en') localStorage.setItem('raqim.language', asked);
+          const kept = localStorage.getItem('raqim.language');
+          const language = kept === 'ar' || kept === 'en' ? kept : navigator.language.startsWith('ar') ? 'ar' : 'en';
+          document.documentElement.lang = language;
+          document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
