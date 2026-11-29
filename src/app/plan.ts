@@ -90,7 +90,7 @@ function surahNotes(item: Item, counts: Map<SurahNumber, number>): Note[] {
   if (!item.surah) return [{ kind: 'surah_missing' }];
   const notes: Note[] = [];
   if ((counts.get(item.surah) ?? 0) > 1) notes.push({ kind: 'surah_repeated' });
-  if (item.surahSource === 'number_guess') notes.push({ kind: 'surah_guessed' });
+  if (item.surahSource === 'number_guess' || item.surahSource === 'name_guess') notes.push({ kind: 'surah_guessed' });
   return notes;
 }
 

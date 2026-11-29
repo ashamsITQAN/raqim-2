@@ -16,7 +16,7 @@ Raqim 2 is a rewrite of Ahmed Shams's Raqim 1 ([ashamsITQAN/raqim](https://githu
 
 ## Layout
 
-- `src/standard`: the standard as pure code. `file-name.ts` writes, reads and checks names, and reads the older names Raqim 1 wrote. `surah-detect.ts` finds a surah from any name, reading a folder's names together so a word they share is not taken for a surah.
+- `src/standard`: the standard as pure code. `file-name.ts` writes, reads and checks names, and reads the older names Raqim 1 wrote. `surah-detect.ts` finds a surah from any name, reading a folder's names together so a word they share is not taken for a surah. `reciter-detect.ts` proposes reciters from the same names, and only proposes.
 - `src/audio`: measuring files, ID3v2.3 and MP4 writing, WAV reading, sha256.
 - `src/codecs`: the `.wasm` files and the classes that drive them. `src/convert`: one copy (`convert.ts`, which never waits, so it runs whole inside a worker), the worker, and the pool.
 - `src/files`: folders and files in the browser (`access.ts`), ZIP, rename scripts.

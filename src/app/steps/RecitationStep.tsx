@@ -1,7 +1,10 @@
+import { useMemo, useState } from 'react';
 import type { FieldId } from '../../standard/file-name';
 import { PRODUCER_CODE, type RecitationIssue, recitationIssues, STYLES, YEAR } from '../../standard/recitation';
+import { suggestReciters } from '../../standard/reciter-detect';
 import { findRiwayah, riwayahs, toggleWajh, wajhs } from '../../standard/registry';
 import { useI18n } from '../i18n';
+import { knownProducers } from '../producers';
 import { ReciterPicker } from '../ReciterPicker';
 import { useSession } from '../session';
 import { Field, Notice, Switch, Toggle } from '../ui';
@@ -14,6 +17,15 @@ export function RecitationStep({ onPoint, showIssues }: { onPoint: (field: Field
   const riwayah = findRiwayah(recitation.riwayah);
   const issues = recitationIssues(recitation);
   const has = (issue: RecitationIssue) => showIssues && issues.includes(issue);
+  const [producers] = useState(knownProducers);
+  const suggested = useMemo(
+    () =>
+      suggestReciters(
+        [...session.items, ...session.removed].map((item) => item.name),
+        session.folder?.name ?? null,
+      ),
+    [session.items, session.removed, session.folder],
+  );
 
   return (
     <div className="grid gap-6">
@@ -32,6 +44,7 @@ export function RecitationStep({ onPoint, showIssues }: { onPoint: (field: Field
           custom={recitation.reciterIsCustom}
           onChange={(reciter, custom) => set({ reciter, reciterIsCustom: custom })}
           onFocus={() => onPoint('reciter')}
+          suggested={suggested}
         />
 
         <Field label={t.recitation.riwayah}>
@@ -111,6 +124,30 @@ export function RecitationStep({ onPoint, showIssues }: { onPoint: (field: Field
           <p className="hint">{t.recitation.styleHint}</p>
         </div>
 
+        {producers.length > 0 && (
+          <div className="field" data-span="all">
+            <span className="field-label">{t.recitation.producersKnown}</span>
+            <div className="choices">
+              {producers.map((producer) => (
+                <button
+                  key={producer.code}
+                  type="button"
+                  className="choice"
+                  aria-pressed={recitation.producerCode === producer.code && recitation.producerName.trim() === producer.name}
+                  onFocus={() => onPoint('producer')}
+                  onClick={() => {
+                    set({ producerCode: producer.code, producerName: producer.name });
+                    onPoint('producer');
+                  }}
+                >
+                  {producer.name}
+                  <span className="code">{producer.code}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <Field
           label={t.recitation.producerCode}
           hint={has('producer_code_invalid') ? t.recitation.issues.producer_code_invalid : t.recitation.producerCodeHint}
@@ -127,7 +164,14 @@ export function RecitationStep({ onPoint, showIssues }: { onPoint: (field: Field
               aria-invalid={Boolean(recitation.producerCode) && !PRODUCER_CODE.test(recitation.producerCode)}
               value={recitation.producerCode}
               onFocus={() => onPoint('producer')}
-              onChange={(event) => set({ producerCode: event.target.value.toUpperCase().replace(/[^A-Z]/g, '') })}
+              onChange={(event) => {
+                const producerCode = event.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+                // A code used before brings its name, unless a name of the person's own is written.
+                const name = recitation.producerName.trim();
+                const free = !name || producers.some((producer) => producer.name === name);
+                const kept = producers.find((producer) => producer.code === producerCode);
+                set({ producerCode, ...(free && kept ? { producerName: kept.name } : {}) });
+              }}
             />
           )}
         </Field>

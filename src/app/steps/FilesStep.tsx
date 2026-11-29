@@ -145,7 +145,11 @@ export function FilesStep({ task }: { task: 'name' | 'copy' }) {
           <Tag level="ok">{t.files.whole}</Tag>
         ) : (
           <Tag level="info" title={summary.missing.map(surahField).join(', ')}>
-            {t.files.missing(summary.missing.length, summary.missing.length <= 8 ? summary.missing.map(surahField).join(', ') : '')}
+            {t.files.missing(
+              summary.missing.length,
+              // A recitation short of a few surahs names them; a folder of a few files has too many to name.
+              summary.missing.length <= 12 ? summary.missing.map(surahField).join(', ') : '',
+            )}
           </Tag>
         )}
         {missingSurahs > 0 && <Tag level="error">{t.files.blocked(missingSurahs)}</Tag>}

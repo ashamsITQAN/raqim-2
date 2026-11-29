@@ -15,6 +15,8 @@ export type DetectionSource =
   | 'number'
   | 'arabic_name'
   | 'english_name'
+  /** An English name one vowel away from a spelling in use, like `Al-Anbya`. It is worth a look. */
+  | 'name_guess'
   /** Any other number from 1 to 114. It may be something else, so it is worth a look. */
   | 'number_guess';
 
@@ -32,7 +34,7 @@ interface Candidate extends SurahDetection {
   count: number;
 }
 
-const SOURCE_ORDER: DetectionSource[] = ['standard_name', 'number', 'arabic_name', 'english_name', 'number_guess'];
+const SOURCE_ORDER: DetectionSource[] = ['standard_name', 'number', 'arabic_name', 'english_name', 'name_guess', 'number_guess'];
 
 /** Above this share of a folder's files, a key is part of every name, not the surah of one. */
 const SHARED_SHARE = 0.5;
@@ -94,6 +96,68 @@ const englishKeys: NameKey[] = surahs.flatMap((surah) => {
   });
 });
 
+// --- English names spelled another way ---------------------------------------
+
+/**
+ * Folds what differs between two ways of writing one name in Latin letters:
+ * long vowels (`Faatiha`, `Noor`), doubled letters (`Saff`), `ai` for `ay`
+ * (`Lail`), `dh` for `d` (`Dhuhaa`) and a last `h` (`Baqara`).
+ */
+const loosen = (key: string): string =>
+  key
+    .replace(/aa/g, 'a')
+    .replace(/ee/g, 'i')
+    .replace(/oo|ou/g, 'u')
+    .replace(/[ae]i/g, 'ay')
+    .replace(/dh/g, 'd')
+    .replace(/(.)\1+/g, '$1')
+    .replace(/(?<=.{3})h$/, '');
+
+/** Each loosened spelling that belongs to one surah only. */
+const looseKeys = new Map<string, SurahNumber | null>();
+for (const item of englishKeys) {
+  const key = loosen(item.key);
+  const held = looseKeys.get(key);
+  looseKeys.set(key, held === undefined || held === item.surah ? item.surah : null);
+}
+
+const VOWEL = /^[aeiouy]$/;
+/** True when the two differ by one vowel: one more, one fewer, or one for another. */
+function oneVowelApart(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  let at = 0;
+  while (at < short.length && short[at] === long[at]) at++;
+  if (!VOWEL.test(long[at] ?? '')) return false;
+  if (short.length === long.length) return VOWEL.test(short[at] ?? '') && short.slice(at + 1) === long.slice(at + 1);
+  return short.slice(at) === long.slice(at + 1);
+}
+
+/** A name shorter than this is too easily one vowel from another word. */
+const NEAR_MIN = 5;
+
+function looseCandidates(words: readonly string[], taken: ReadonlySet<SurahNumber>): Candidate[] {
+  const found: Candidate[] = [];
+  for (let size = 1; size <= 3; size++) {
+    for (const run of windows(words, size)) {
+      const key = loosen(run);
+      const exact = looseKeys.get(key);
+      if (exact) {
+        if (!taken.has(exact)) found.push({ surah: exact, source: 'english_name', key: `~${key}`, rank: key.length, count: 1 });
+        continue;
+      }
+      if (key.length < NEAR_MIN) continue;
+      const near = new Set<SurahNumber>();
+      for (const [other, surah] of looseKeys) if (surah && other.length >= NEAR_MIN && oneVowelApart(key, other)) near.add(surah);
+      const [only] = near;
+      if (near.size === 1 && only && !taken.has(only)) {
+        found.push({ surah: only, source: 'name_guess', key: `~${key}`, rank: key.length, count: 1 });
+      }
+    }
+  }
+  return found;
+}
+
 // --- one name --------------------------------------------------------------
 
 /** Every run of `size` words in a row, joined. */
@@ -153,7 +217,8 @@ function candidatesOf(fileName: string): Candidate[] {
   }
 
   found.push(...nameCandidates(arabicKeys, arabicWords(base), 'arabic_name', 4));
-  found.push(...nameCandidates(englishKeys, latinWords(base), 'english_name', 5));
+  const english = nameCandidates(englishKeys, latinWords(base), 'english_name', 5);
+  found.push(...english, ...looseCandidates(latinWords(base), new Set(english.map((candidate) => candidate.surah))));
   return found;
 }
 

@@ -12,6 +12,7 @@ import { findRiwayah, findWajh, isSurahNumber, type SurahNumber, sortWajhs } fro
 import { detectSurahs } from '../standard/surah-detect';
 import { type Cover, emptyTagOverrides, type TagOverrides } from '../standard/tags';
 import { type Item, type NamedRecitation, recitationFromNames } from './plan';
+import { producerNameFor } from './producers';
 
 export interface KeptCover extends Cover {
   /** The size of the image the person chose, before it was made square. */
@@ -72,6 +73,8 @@ function withNamed(recitation: Recitation, named: NamedRecitation): Recitation {
   return {
     ...recitation,
     producerCode: named.producerCode,
+    // The names give the producer's code only. Its name is the one kept for that code, or the one already written for it.
+    producerName: producerNameFor(named.producerCode) ?? (named.producerCode === recitation.producerCode ? recitation.producerName : ''),
     year: named.year,
     riwayah: named.riwayah,
     wajhs: named.wajhs,

@@ -148,15 +148,20 @@ export function buildM4a(aac: AacResult, tags: FileTags | null): M4aFile {
     ...(lastChunk && chunkStarts.length > 1 ? [uint32be(chunkStarts.length), uint32be(lastChunk), uint32be(1)] : []),
   );
 
+  const sizeTable = new Uint8Array(sizes.length * 4);
+  const sizeView = new DataView(sizeTable.buffer);
+  for (const [index, size] of sizes.entries()) sizeView.setUint32(index * 4, size);
+
   const moov = (soundStart: number, wide: boolean): Bytes => {
-    const offsets = chunkStarts.map((start) => (wide ? uint64be(soundStart + start) : uint32be(soundStart + start)));
+    // Each table is joined into one part: a long surah has hundreds of thousands of entries, more than a call takes as arguments.
+    const offsets = concat(chunkStarts.map((start) => (wide ? uint64be(soundStart + start) : uint32be(soundStart + start))));
     const sampleTable = box(
       'stbl',
       fullBox('stsd', 0, 0, uint32be(1), sampleEntry),
       fullBox('stts', 0, 0, uint32be(1), uint32be(count), uint32be(frameLength)),
       samplesToChunks,
-      fullBox('stsz', 0, 0, uint32be(0), uint32be(count), ...sizes.map(uint32be)),
-      fullBox(wide ? 'co64' : 'stco', 0, 0, uint32be(offsets.length), ...offsets),
+      fullBox('stsz', 0, 0, uint32be(0), uint32be(count), sizeTable),
+      fullBox(wide ? 'co64' : 'stco', 0, 0, uint32be(chunkStarts.length), offsets),
     );
     const media = box(
       'mdia',

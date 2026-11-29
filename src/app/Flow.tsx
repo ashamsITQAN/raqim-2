@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react';
 import type { FieldId } from '../standard/file-name';
 import { nameFields } from '../standard/file-name';
 import { recitationIssues } from '../standard/recitation';
+import { suggestReciters } from '../standard/reciter-detect';
 import { surahNumbers } from '../standard/registry';
 import { useI18n } from './i18n';
+import { rememberProducer } from './producers';
 import { useSession } from './session';
 import { CopiesStep } from './steps/CopiesStep';
 import { FilesStep } from './steps/FilesStep';
@@ -103,6 +105,19 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
   const Forward = language === 'ar' ? ChevronLeft : ChevronRight;
   const Backward = language === 'ar' ? ChevronRight : ChevronLeft;
   const nextStep = steps[at + 1];
+  const lastStep = steps[steps.length - 1] ?? 'review';
+  // With the files in and the recitation already described, the steps between have nothing left to ask.
+  // Not when the files' names point at another reciter than the one kept from last time: that needs a look.
+  const pointedAt = suggestReciters(
+    session.items.map((item) => item.name),
+    session.folder?.name ?? null,
+  );
+  const sameReciter = !pointedAt.length || pointedAt.some((reciter) => reciter.code === session.recitation.reciter?.code);
+  const canSkip = at < steps.length - 2 && !blocked && (step !== 'files' || sameReciter) && reachable(steps.length - 1);
+  const go = (index: number) => {
+    rememberProducer(session.recitation.producerCode, session.recitation.producerName);
+    setAt(index);
+  };
 
   return (
     <>
@@ -123,7 +138,7 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
                 data-state={state}
                 aria-current={index === at ? 'step' : undefined}
                 disabled={work.running || !reachable(index)}
-                onClick={() => setAt(index)}
+                onClick={() => go(index)}
               >
                 <b>{(index + 1).toLocaleString(language === 'ar' ? 'ar-u-nu-arab' : 'en')}</b>
                 {t.flow.steps[id]}
@@ -155,7 +170,7 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
 
       <div className="step-nav" data-blocked={tried && Boolean(blocked)}>
         <p className="hint" role={tried && blocked ? 'alert' : undefined}>
-          {tried && blocked}
+          {tried && blocked ? blocked : canSkip && step === 'files' ? t.flow.described : null}
         </p>
         {at > 0 && (
           <Button disabled={work.running} onClick={() => setAt(at - 1)}>
@@ -163,12 +178,13 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
             {t.flow.back}
           </Button>
         )}
+        {canSkip && <Button onClick={() => go(steps.length - 1)}>{t.flow.skipTo(t.flow.steps[lastStep])}</Button>}
         {nextStep && (
           <Button
             kind="primary"
             onClick={() => {
               if (blocked) setTried(true);
-              else setAt(at + 1);
+              else go(at + 1);
             }}
           >
             {t.flow.next}: {t.flow.steps[nextStep]}

@@ -12,10 +12,12 @@ interface Props {
   custom: boolean;
   onChange: (reciter: Reciter | null, custom: boolean) => void;
   onFocus?: () => void;
+  /** Reciters the names of the files point at, offered above the search. */
+  suggested?: readonly Reciter[];
 }
 
 /** Chooses the reciter from the registry by any of the reciter's names, or writes in one the registry lacks. */
-export function ReciterPicker({ reciter, custom, onChange, onFocus }: Props) {
+export function ReciterPicker({ reciter, custom, onChange, onFocus, suggested = [] }: Props) {
   const { t, language } = useI18n();
   const labelId = useId();
 
@@ -79,6 +81,7 @@ export function ReciterPicker({ reciter, custom, onChange, onFocus }: Props) {
   }
 
   if (reciter) {
+    const others = suggested.some((item) => item.code === reciter.code) ? [] : suggested;
     return (
       <div className="field" data-span="all">
         <span className="field-label" id={labelId}>
@@ -95,21 +98,38 @@ export function ReciterPicker({ reciter, custom, onChange, onFocus }: Props) {
             <X size={16} aria-hidden />
           </Button>
         </div>
+        {others.length > 0 && (
+          <div className="suggested" data-after>
+            <span className="hint">{t.recitation.reciterOther}</span>
+            <div className="choices">
+              {others.map((other) => (
+                <button key={other.code} type="button" className="choice" onClick={() => onChange(other, false)}>
+                  {language === 'ar' ? other.ar : (other.en ?? other.ar)}
+                  <span className="code">{other.code}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
-  return <Search onChoose={(chosen) => onChange(chosen, false)} onCustom={() => onChange(null, true)} onFocus={onFocus} />;
+  return (
+    <Search onChoose={(chosen) => onChange(chosen, false)} onCustom={() => onChange(null, true)} onFocus={onFocus} suggested={suggested} />
+  );
 }
 
 function Search({
   onChoose,
   onCustom,
   onFocus,
+  suggested,
 }: {
   onChoose: (reciter: Reciter) => void;
   onCustom: () => void;
   onFocus: (() => void) | undefined;
+  suggested: readonly Reciter[];
 }) {
   const { t, language } = useI18n();
   const [query, setQuery] = useState('');
@@ -144,6 +164,19 @@ function Search({
     <Field label={t.recitation.reciter} span="all">
       {({ id }) => (
         <>
+          {suggested.length > 0 && (
+            <div className="suggested">
+              <span className="hint">{t.recitation.reciterSuggested}</span>
+              <div className="choices">
+                {suggested.map((reciter) => (
+                  <button key={reciter.code} type="button" className="choice" onClick={() => onChoose(reciter)}>
+                    {language === 'ar' ? reciter.ar : (reciter.en ?? reciter.ar)}
+                    <span className="code">{reciter.code}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="combo">
             <input
               id={id}

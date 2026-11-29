@@ -467,6 +467,16 @@ textarea.input {
   outline-offset: 3px;
 }
 
+/* Reciters the file names point at, above the search. */
+.suggested {
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+}
+.suggested[data-after] {
+  margin: 0.625rem 0 0;
+}
+
 /* Choices shown all at once: wajhs, styles. */
 .choices {
   display: flex;

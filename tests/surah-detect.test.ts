@@ -39,6 +39,23 @@ describe('one name', () => {
     expect(found('Hud.mp3')).toEqual([11, 'english_name']);
   });
 
+  it('reads an English name written another way', () => {
+    expect(found('Al-Faatiha.mp3')).toEqual([1, 'english_name']);
+    expect(found('Aal-i-Imraan.mp3')).toEqual([3, 'english_name']);
+    expect(found('An-Noor.mp3')).toEqual([24, 'english_name']);
+    expect(found('As-Saf.mp3')).toEqual([61, 'english_name']);
+    expect(found('Al-Lail.mp3')).toEqual([92, 'english_name']);
+    expect(found('Ad-Dhuhaa.mp3')).toEqual([93, 'english_name']);
+    expect(found('Al-Mujadila.mp3')).toEqual([58, 'english_name']);
+  });
+
+  it('marks a name one vowel from a spelling in use as a guess', () => {
+    expect(found('Al-Anbya.mp3')).toEqual([21, 'name_guess']);
+    // A consonant apart is another word.
+    expect(found('Fares.mp3')).toBeNull();
+    expect(found('Kareem.mp3')).toBeNull();
+  });
+
   it('marks any other number as a guess', () => {
     expect(found('2.mp3')).toEqual([2, 'number_guess']);
     expect(found('track 18 final.mp3')).toEqual([18, 'number_guess']);
@@ -81,6 +98,25 @@ describe('the names of one folder', () => {
       'Ibrahim Al-Akhdar - Maryam.mp3',
     ];
     expect(detectSurahs(names).map((detection) => detection?.surah)).toEqual([1, 12, 114, 19]);
+  });
+
+  it('reads a folder named as the article of Raqim 1 shows one', () => {
+    const names = [
+      '001 Al-Fatihah الفاتحة.wav',
+      '002 Al-Baqarah البقرة.wav',
+      "003 Al-'Imran آل عمران.wav",
+      "004 An-Nisa' النساء.wav",
+      "005 Al-Ma'idah المائدة.wav",
+      "006 Al-An'am الأنعام.wav",
+      "007 Al-A'raf الأعراف.wav",
+      '008 Al-Anfal الأنفال.wav',
+      '009 At-Taubah التوبة.wav',
+      '010 Yunus يونس.wav',
+      '011 Hud هود.wav',
+    ];
+    expect(detectSurahs(names).map((detection) => [detection?.surah, detection?.source])).toEqual(
+      names.map((_, index) => [index + 1, 'number']),
+    );
   });
 
   it('reads all 114 files of a plain numbered folder', () => {

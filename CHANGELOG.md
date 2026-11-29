@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **A long surah is made into an M4A.** A source longer than about 45 minutes failed at the end with "Maximum call stack size exceeded", so al-Baqarah had no M4A copy.
+- **English surah names written another way are read**: long vowels (`Al-Faatiha`, `An-Noor`), doubled letters (`As-Saf`), `Al-Lail`, `Ad-Dhuhaa`, a dropped last `h` (`Al-Baqara`). A name one vowel from a spelling in use (`Al-Anbya`) is read too, and marked to check.
+- **The reciter is offered from the file names**: when the files or their folder carry a reciter's name, like `Ibrahim Addosari - 001.mp3`, the Recitation step offers that reciter above the search.
+- **A reciter other than the one kept from last time is pointed out**: when the file names point at another reciter, the Recitation step offers the change in one click.
+- **Producers are remembered**: a producer's code and name, once used, are offered on the device from then on, and typing the code brings the name. Names in the standard's form bring the producer's name the same way.
+- **Skip ahead**: when the recitation is already described, the Files and Recitation steps offer to go straight to the last step.
+- **Faster fingerprints**: SHA-256 runs about five times faster in the browser, so making an MP3 copy takes no longer than it did in Raqim 1.
+- Up to 12 missing surahs are named in the Files step. It was 8.
+- The summary after making copies counts the files that were left out.
+
 ## 2.0.0
 
 Raqim is rebuilt from the start on the [Marqoom audio standard, v0.1](https://marqoom-specs.com/docs/audio). It does what Raqim 1 did, by the new standard, and it is now a web app in place of a single HTML file.

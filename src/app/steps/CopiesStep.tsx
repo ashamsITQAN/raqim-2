@@ -98,6 +98,7 @@ export function CopiesStep({ work }: { work: Work }) {
     await work.start(copy.atOnce, (context) => makeCopies({ rows, target, tags, into }, context));
   };
 
+  const leftOut = rows.filter((row) => row.blocked).length;
   const count = (kind: string) => [...work.results.values()].filter((result) => result.outcome.kind === kind).length;
   const seconds = work.startedAt && work.finishedAt ? Math.round((work.finishedAt - work.startedAt) / 1000) : null;
   const elapsed =
@@ -213,6 +214,7 @@ export function CopiesStep({ work }: { work: Work }) {
                 t.copies.summary.made(count('copied')),
                 count('copied_as_is') ? t.copies.summary.copiedAsIs(count('copied_as_is')) : '',
                 count('exists') ? t.copies.summary.exists(count('exists')) : '',
+                leftOut ? t.copies.summary.unfit(leftOut) : '',
                 count('failed') ? t.copies.summary.failed(count('failed')) : '',
               ]
                 .filter(Boolean)
