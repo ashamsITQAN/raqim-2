@@ -670,7 +670,7 @@ console.log('\nWithout a connection');
     for (const name of await caches.keys()) for (const request of await (await caches.open(name)).keys()) urls.push(request.url);
     return urls;
   });
-  same('keeps the four codecs for later', kept.filter((url) => url.endsWith('.wasm')).length, 4);
+  same('keeps the five codec files for later', kept.filter((url) => url.endsWith('.wasm')).length, 5);
   await page.setOfflineMode(true);
   await page.reload({ waitUntil: 'load' });
   await page.waitForSelector('h1.title');

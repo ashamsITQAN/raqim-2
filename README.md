@@ -99,7 +99,7 @@ npm run check:standard                   # fail if they are out of date
 The `.wasm` files in `src/codecs/wasm` are built from source by one script. It downloads LAME, FDK AAC, minimp3 and dr_flac at fixed versions, checks them against recorded checksums, and compiles them with a pinned Zig compiler, which it installs into `encoders/.venv` if needed:
 
 ```sh
-npm run build:codecs              # build the four files
+npm run build:codecs              # build the files
 sh encoders/build.sh --check      # build them and compare with encoders/wasm.sha256
 ```
 

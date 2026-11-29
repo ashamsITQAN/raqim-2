@@ -1,7 +1,7 @@
 #!/bin/sh
-# Builds Raqim's four WebAssembly codecs from their sources:
+# Builds Raqim's WebAssembly codecs from their sources:
 #
-#   mp3-encoder.wasm   LAME 3.100                (LGPL 2.0 or later)
+#   mp3-encoder.wasm   LAME 3.100                (LGPL 2.0 or later), and mp3-encoder-simd.wasm, the same with vector instructions
 #   aac-encoder.wasm   Fraunhofer FDK AAC 2.0.3  (FDK AAC license)
 #   mp3-decoder.wasm   minimp3                   (CC0)
 #   flac-decoder.wasm  dr_flac                   (public domain or MIT-0)
@@ -37,7 +37,7 @@ DR_FLAC_SHA256=bd569c910a7c465e481fd50af84e2871e81e2154e30ac510d98f953cc0d5a546
 here=$(cd "$(dirname "$0")" && pwd)
 vendor=$here/vendor
 kept=$here/../src/codecs/wasm
-files="mp3-encoder.wasm aac-encoder.wasm mp3-decoder.wasm flac-decoder.wasm"
+files="mp3-encoder.wasm mp3-encoder-simd.wasm aac-encoder.wasm mp3-decoder.wasm flac-decoder.wasm"
 
 if [ "${1:-}" = "--check" ]; then
     check=1
@@ -88,6 +88,10 @@ lame_sources=$(ls "$lame"/libmp3lame/*.c | grep -v mpglib_interface)
 echo "mp3-encoder.wasm"
 $cc -w -DHAVE_CONFIG_H -I"$here/src/lame-config" -I"$lame/include" -I"$lame/libmp3lame" \
     $lame_sources "$here/src/mp3_encoder.c" $link -o "$out/mp3-encoder.wasm"
+# The same encoder with 128-bit vector instructions, for the browsers that have them. It writes the same bytes, sooner.
+echo "mp3-encoder-simd.wasm"
+$cc -msimd128 -w -DHAVE_CONFIG_H -I"$here/src/lame-config" -I"$lame/include" -I"$lame/libmp3lame" \
+    $lame_sources "$here/src/mp3_encoder.c" $link -o "$out/mp3-encoder-simd.wasm"
 
 # --- FDK AAC ----------------------------------------------------------------
 # The encoder and the libraries it is linked with. One object for each source

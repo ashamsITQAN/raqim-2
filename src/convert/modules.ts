@@ -5,10 +5,24 @@ import aacEncoderUrl from '../codecs/wasm/aac-encoder.wasm?url';
 import flacDecoderUrl from '../codecs/wasm/flac-decoder.wasm?url';
 import mp3DecoderUrl from '../codecs/wasm/mp3-decoder.wasm?url';
 import mp3EncoderUrl from '../codecs/wasm/mp3-encoder.wasm?url';
+import mp3EncoderSimdUrl from '../codecs/wasm/mp3-encoder-simd.wasm?url';
 import type { CodecModules } from './convert';
 
+/** A module of one function that uses a 128-bit vector: a browser without those instructions does not accept it. */
+const VECTOR_PROBE = new Uint8Array([
+  0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11,
+]);
+const hasVectors = (() => {
+  try {
+    return WebAssembly.validate(VECTOR_PROBE);
+  } catch {
+    return false;
+  }
+})();
+
 const urls: Record<CodecName, string> = {
-  'mp3-encoder': mp3EncoderUrl,
+  // The two MP3 encoders write the same bytes. The one with vector instructions is a few percent faster.
+  'mp3-encoder': hasVectors ? mp3EncoderSimdUrl : mp3EncoderUrl,
   'aac-encoder': aacEncoderUrl,
   'mp3-decoder': mp3DecoderUrl,
   'flac-decoder': flacDecoderUrl,

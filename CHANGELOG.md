@@ -9,6 +9,7 @@
 - **Producers are remembered**: a producer's code and name, once used, are offered on the device from then on, and typing the code brings the name. Names in the standard's form bring the producer's name the same way.
 - **Skip ahead**: when the recitation is already described, the Files and Recitation steps offer to go straight to the last step.
 - **Fewer steps on a first run**: choosing a task on the start page opens the folder picker; a folder whose files are all read cleanly opens the Recitation step by itself; and the cover can be chosen in the Recitation step, so the Tags step can be skipped. The Review step shows the count of files and the missing surahs.
+- **A faster MP3 encoder**: where the browser has 128-bit vector instructions, Raqim uses a build of LAME that uses them. It writes the same bytes about 5% sooner.
 - **Faster fingerprints**: SHA-256 runs about five times faster in the browser, and the page fingerprints each source while its worker encodes it, so a copy takes no longer than the encoding itself.
 - Up to 12 missing surahs are named in the Files step. It was 8.
 - The summary after making copies counts the files that were left out.
