@@ -10,7 +10,7 @@ import { FileTable } from '../FileTable';
 import { useI18n } from '../i18n';
 import { type Item, planNames, type Row, summarize } from '../plan';
 import { useSession } from '../session';
-import { Button, Notice } from '../ui';
+import { Button, Notice, Tag } from '../ui';
 import type { Work } from '../useWork';
 import { type FileResult, fingerprintAll, nameAsCopies, outputsOf, recordsOf, renameInFolder, workable, zipOf } from '../work';
 
@@ -132,6 +132,16 @@ export function ReviewStep({ work }: { work: Work }) {
 
   return (
     <div className="grid gap-5">
+      <div className="summary-row">
+        <Tag>{t.files.count(summary.files)}</Tag>
+        {summary.missing.length === 0 ? (
+          <Tag level="ok">{t.files.whole}</Tag>
+        ) : (
+          <Tag level="info" title={summary.missing.map(surahField).join(', ')}>
+            {t.files.missing(summary.missing.length, summary.missing.length <= 12 ? summary.missing.map(surahField).join(', ') : '')}
+          </Tag>
+        )}
+      </div>
       <FileTable rows={rows} mode="names" results={work.results} locked={work.running} />
 
       {work.running && <Progress work={work} total={todo.length} />}

@@ -3,7 +3,7 @@
 import type { ByteSource, Bytes } from '../audio/bytes';
 import { buildId3, readOldTag } from '../audio/id3';
 import { ID3V1_SIZE, id3v2Size, isId3v1 } from '../audio/mp3-format';
-import { Sha256 } from '../audio/sha256';
+import { Sha256, sha256OfSource } from '../audio/sha256';
 import { crc32 } from '../files/crc32';
 import { decodedSource, encode, keptFramesOf, openSource, sourceKindOf } from './convert';
 import type { Job, JobResult, WorkerReply, WorkerRequest } from './jobs';
@@ -56,8 +56,11 @@ function run(job: Job, progress: (share: number) => void): JobResult {
     case 'copy':
     case 'copy_decoded': {
       const source = fileSource(job.file);
-      const sourceSha256 = identify(job.file, (share) => progress(share * FINGERPRINT_SHARE)).sha256;
-      const onProgress = (share: number) => progress(FINGERPRINT_SHARE + share * (1 - FINGERPRINT_SHARE));
+      // The source is only fingerprinted: its ZIP checksum is never used. The page does it when it can, while this worker encodes.
+      const ownFingerprint = !(job.kind === 'copy' && job.sourceFingerprinted);
+      const share = ownFingerprint ? FINGERPRINT_SHARE : 0;
+      const sourceSha256 = ownFingerprint ? sha256OfSource(source, (done) => progress(done * share)) : null;
+      const onProgress = (done: number) => progress(share + done * (1 - share));
 
       let copy: ReturnType<typeof encode>;
       if (job.kind === 'copy') {

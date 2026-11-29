@@ -187,6 +187,15 @@ async function waitForDownload(directory, pattern, timeout = 60_000) {
   }
   throw new Error(`No download matching ${pattern}`);
 }
+// A folder read cleanly, with the recitation still to describe, opens the Recitation step by itself.
+async function toRecitation(page, { straight }) {
+  if (straight) {
+    await page.waitForSelector('input[role="combobox"]');
+    check('goes straight to the recitation when every file is read', (await text(page)).includes('found the surah of each from its name'));
+  } else {
+    await button(page, 'Next: Recitation');
+  }
+}
 async function describeRecitation(page) {
   await page.locator('input[role="combobox"]').fill('dosari');
   await page.locator('[role="option"] ::-p-text(ibrahim-dosari)').click();
@@ -206,6 +215,8 @@ console.log('\nNaming files in their folder');
 {
   const { page, downloads, context } = await open({ folder: ready, route: 'name' });
   await button(page, 'Choose a folder');
+  await toRecitation(page, { straight: true });
+  await button(page, 'See the files');
   await page.waitForSelector('table.table tbody tr');
   same('lists the five audio files, and not the text file', await page.$$eval('tbody tr', (rows) => rows.length), 5);
   same(
@@ -515,8 +526,7 @@ console.log('\nStopping the work');
     window.showDirectoryPicker = async () => directory;
   });
   await button(page, 'Choose a folder');
-  await page.waitForSelector('table.table tbody tr');
-  await button(page, 'Next: Recitation');
+  await toRecitation(page, { straight: true });
   await describeRecitation(page);
   await button(page, 'Next: Tags');
   await button(page, 'Next: Copies');
@@ -549,8 +559,7 @@ console.log('\nA browser that gives files to read only');
   check('says the result will be a ZIP', (await text(page)).includes('gives you the result as a ZIP file'));
   const paths = ready.slice(0, 3).map((file) => join(work, file.name));
   await (await page.$('input[type="file"][accept^="audio"]')).uploadFile(...paths);
-  await page.waitForSelector('table.table tbody tr');
-  await button(page, 'Next: Recitation');
+  await toRecitation(page, { straight: true });
   await describeRecitation(page);
   await button(page, 'Next: Tags');
   await button(page, 'Next: Review');

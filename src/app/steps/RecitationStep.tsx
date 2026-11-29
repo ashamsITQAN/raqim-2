@@ -3,6 +3,7 @@ import type { FieldId } from '../../standard/file-name';
 import { PRODUCER_CODE, type RecitationIssue, recitationIssues, STYLES, YEAR } from '../../standard/recitation';
 import { suggestReciters } from '../../standard/reciter-detect';
 import { findRiwayah, riwayahs, toggleWajh, wajhs } from '../../standard/registry';
+import { CoverField } from '../CoverField';
 import { useI18n } from '../i18n';
 import { knownProducers } from '../producers';
 import { ReciterPicker } from '../ReciterPicker';
@@ -203,6 +204,8 @@ export function RecitationStep({ onPoint, showIssues }: { onPoint: (field: Field
             />
           )}
         </Field>
+
+        {session.writeTags && <CoverField />}
 
         <div className="field" data-span="all">
           <Switch

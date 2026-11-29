@@ -1,11 +1,11 @@
 import { ImageIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { surahNumbers } from '../../standard/registry';
 import { albumOf, artistOf, DEFAULT_GENRE, fileTags, recitationTags, type TagOverrides } from '../../standard/tags';
-import { COVER_SIZE, makeCover } from '../cover';
+import { CoverField } from '../CoverField';
 import { useI18n } from '../i18n';
-import { keepCover, useSession } from '../session';
-import { Button, Field, Notice, Switch } from '../ui';
+import { useSession } from '../session';
+import { Field, Notice, Switch } from '../ui';
 
 /** A blob address for the cover, made when the cover changes and let go when it is replaced. */
 export function useCoverUrl(bytes: Uint8Array<ArrayBuffer> | undefined): string | null {
@@ -23,8 +23,6 @@ export function TagsStep({ task }: { task: 'name' | 'copy' }) {
   const { t } = useI18n();
   const { session, dispatch } = useSession();
   const { recitation, tagOverrides, cover, writeTags } = session;
-  const [coverFailed, setCoverFailed] = useState(false);
-  const coverInput = useRef<HTMLInputElement>(null);
   const coverUrl = useCoverUrl(cover?.bytes);
 
   const first = surahNumbers[0];
@@ -101,58 +99,7 @@ export function TagsStep({ task }: { task: 'name' | 'copy' }) {
             {text('year', t.tags.year, '', { direction: 'ltr' })}
             {text('genre', t.tags.genre, DEFAULT_GENRE, { direction: 'ltr' })}
 
-            <div className="field" data-span="all">
-              <span className="field-label">{t.tags.cover}</span>
-              <div className="cover-row">
-                <Button onClick={() => coverInput.current?.click()}>{t.tags.coverChoose}</Button>
-                {cover && (
-                  <Button
-                    kind="quiet"
-                    onClick={() => {
-                      dispatch({ type: 'cover', cover: null });
-                      keepCover(null);
-                    }}
-                  >
-                    {t.tags.coverRemove}
-                  </Button>
-                )}
-                <input
-                  ref={coverInput}
-                  type="file"
-                  hidden
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) => {
-                    const image = event.target.files?.[0];
-                    event.target.value = '';
-                    if (!image) return;
-                    setCoverFailed(false);
-                    makeCover(image).then(
-                      (made) => {
-                        dispatch({ type: 'cover', cover: made });
-                        keepCover(made);
-                      },
-                      () => setCoverFailed(true),
-                    );
-                  }}
-                />
-              </div>
-              <p className="hint">
-                {coverFailed
-                  ? t.tags.coverFailed
-                  : cover
-                    ? [
-                        t.tags.coverWritten(Math.round(cover.bytes.length / 1024)),
-                        cover.original.width !== cover.original.height
-                          ? t.tags.coverCropped
-                          : cover.original.width < COVER_SIZE
-                            ? t.tags.coverSmall
-                            : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')
-                    : t.tags.coverHint}
-              </p>
-            </div>
+            <CoverField />
           </div>
         </>
       )}

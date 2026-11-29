@@ -125,12 +125,15 @@ export function sha256OfSource(source: ByteSource, onProgress?: (share: number) 
   return hash.digest();
 }
 
+/** On the page a piece is small, so the page never stops for longer than a frame or two. */
+const PAGE_PIECE = 2 * 1024 * 1024;
+
 /** The same, for a Blob on the page, where reading waits. */
 export async function sha256OfBlob(blob: Blob, onProgress?: (share: number) => void): Promise<string> {
   const hash = new Sha256();
-  for (let position = 0; position < blob.size; position += PIECE) {
-    hash.update(new Uint8Array(await blob.slice(position, position + PIECE).arrayBuffer()));
-    onProgress?.(Math.min(1, (position + PIECE) / blob.size));
+  for (let position = 0; position < blob.size; position += PAGE_PIECE) {
+    hash.update(new Uint8Array(await blob.slice(position, position + PAGE_PIECE).arrayBuffer()));
+    onProgress?.(Math.min(1, (position + PAGE_PIECE) / blob.size));
   }
   return hash.digest();
 }

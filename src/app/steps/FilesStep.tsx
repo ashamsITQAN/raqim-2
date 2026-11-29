@@ -10,6 +10,12 @@ import { Button, Notice, Tag } from '../ui';
 
 type Problem = 'none' | 'empty' | 'refused';
 
+// The start page's choice is also the choice to give a folder: the press that brought the person here opens the picker.
+let askOnArrival = false;
+export function askForFolderOnArrival(): void {
+  askOnArrival = true;
+}
+
 /** A hook for getting files into the session, from a picker or a drop. */
 export function useFileIntake() {
   const { dispatch } = useSession();
@@ -56,6 +62,14 @@ export function FilesStep({ task }: { task: 'name' | 'copy' }) {
     if (canWriteFolders) void take(pickFolder);
     else folderInput.current?.click();
   };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, on arriving from the start page
+  useEffect(() => {
+    if (!askOnArrival) return;
+    askOnArrival = false;
+    // A browser that no longer counts the press as the person's refuses, and the buttons below are still there.
+    if (!session.items.length && session.reading === null && canWriteFolders) void take(pickFolder);
+  }, []);
 
   const inputs = (
     <>

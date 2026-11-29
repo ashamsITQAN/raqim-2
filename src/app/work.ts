@@ -1,6 +1,7 @@
 // Doing the work a plan describes: renaming and tagging files where they are,
 // or making copies. The page calls these and shows what they report.
 import type { AudioFormat } from '../audio/probe';
+import { sha256OfBlob } from '../audio/sha256';
 import { codecsFor, sourceKindOf, type Target } from '../convert/convert';
 import type { JobResult } from '../convert/jobs';
 import { decodeWithBrowser, loadCodecs } from '../convert/modules';
@@ -280,8 +281,19 @@ export async function makeCopies(plan: CopyPlan, context: WorkContext): Promise<
           const modules = await loadCodecs(codecsFor(kind, target.format));
           let result: Extract<JobResult, { kind: 'copy' }>;
           if (kind) {
-            const job = { kind: 'copy' as const, file: item.file, fileName: item.name, target, tags: fileTagSet, modules };
-            result = copied(await context.pool.run(job, report));
+            // The page fingerprints the source while the worker encodes it: the copy is not kept waiting for its origin.
+            const origin = sha256OfBlob(item.file);
+            origin.catch(() => undefined);
+            const job = {
+              kind: 'copy' as const,
+              file: item.file,
+              fileName: item.name,
+              target,
+              tags: fileTagSet,
+              modules,
+              sourceFingerprinted: true,
+            };
+            result = { ...copied(await context.pool.run(job, report)), sourceSha256: await origin };
           } else {
             // A format Raqim does not read a piece at a time: the browser decodes it whole.
             const decoded = await decodeWithBrowser(item.file).catch(() => {
@@ -310,7 +322,7 @@ export async function makeCopies(plan: CopyPlan, context: WorkContext): Promise<
             channels: result.channels,
             sha256: result.written.sha256,
             crc32: result.written.crc32,
-            madeFrom: { sha256: result.sourceSha256, how: 'converted' },
+            madeFrom: result.sourceSha256 ? { sha256: result.sourceSha256, how: 'converted' } : null,
             blob: result.written.blob,
           };
           outcome = { kind: 'copied' };

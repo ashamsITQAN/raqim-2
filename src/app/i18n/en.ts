@@ -87,6 +87,8 @@ export const en = {
       "These files are named in the standard's older form. Raqim filled in the recitation from their names, and will write the names in the new form.",
     namedOffer: 'These files are already named by the standard. Their names describe another recitation than the one written here.',
     useNames: 'Fill in from the names',
+    readClean: (count: number) => `Raqim read ${count === 1 ? '1 file' : `${count} files`} and found the surah of each from its name.`,
+    see: 'See the files',
     need: 'Choose the files first.',
     needUsable: 'No file in the list can be used yet. Choose the surah of each file.',
     count: (count: number) => (count === 1 ? '1 file' : `${count} files`),

@@ -1,11 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FieldId } from '../standard/file-name';
 import { nameFields } from '../standard/file-name';
 import { recitationIssues } from '../standard/recitation';
 import { suggestReciters } from '../standard/reciter-detect';
 import { surahNumbers } from '../standard/registry';
 import { useI18n } from './i18n';
+import { NOTE_LEVEL, planNames } from './plan';
 import { rememberProducer } from './producers';
 import { useSession } from './session';
 import { CopiesStep } from './steps/CopiesStep';
@@ -13,7 +14,7 @@ import { FilesStep } from './steps/FilesStep';
 import { RecitationStep } from './steps/RecitationStep';
 import { ReviewStep } from './steps/ReviewStep';
 import { TagsStep } from './steps/TagsStep';
-import { Button, type DrawnField, FileName } from './ui';
+import { Button, type DrawnField, FileName, Notice } from './ui';
 import { useWork } from './useWork';
 
 type StepId = 'files' | 'recitation' | 'tags' | 'review' | 'copies';
@@ -79,6 +80,25 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
     review: null,
     copies: null,
   };
+  // Files that were all read cleanly need nothing from the person, so a recitation still to describe is shown at once.
+  const [cameStraight, setCameStraight] = useState(false);
+  const hadFiles = useRef(session.items.length > 0);
+  const clean =
+    session.items.length > 0 &&
+    planNames(session.items, session.recitation, session.riwayahForm).every((row) =>
+      row.notes.every((note) => NOTE_LEVEL[note.kind] === 'info'),
+    );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when files arrive, not when the description changes
+  useEffect(() => {
+    const has = session.items.length > 0;
+    if (has && !hadFiles.current && at === 0 && clean && firstIssue) {
+      setAt(1);
+      setCameStraight(true);
+    }
+    if (!has) setCameStraight(false);
+    hadFiles.current = has;
+  }, [session.items.length]);
+
   const reachable = (index: number) => steps.slice(0, index).every((id) => !blocks[id]);
   const blocked = blocks[step];
 
@@ -162,6 +182,14 @@ export function Flow({ task }: { task: 'name' | 'copy' }) {
         </header>
 
         {step === 'files' && <FilesStep task={task} />}
+        {step === 'recitation' && cameStraight && (
+          <Notice>
+            {t.files.readClean(session.items.length)}{' '}
+            <button type="button" className="link" onClick={() => setAt(0)}>
+              {t.files.see}
+            </button>
+          </Notice>
+        )}
         {step === 'recitation' && <RecitationStep onPoint={setPointed} showIssues={tried} />}
         {step === 'tags' && <TagsStep task={task} />}
         {step === 'review' && <ReviewStep work={work} />}

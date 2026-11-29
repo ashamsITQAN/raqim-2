@@ -4,6 +4,7 @@ import { canWriteFolders } from '../files/access';
 import { buildFileName, type FieldId, type FileNameParts, nameFields } from '../standard/file-name';
 import { surahNumbers } from '../standard/registry';
 import { useI18n } from './i18n';
+import { askForFolderOnArrival } from './steps/FilesStep';
 import { type DrawnField, FileName, Notice } from './ui';
 
 /** The example of the standard's own file name page. */
@@ -78,7 +79,7 @@ export function Home() {
         <h2 className="heading">{t.home.choose}</h2>
         <div className="task-grid">
           {tasks.map((task) => (
-            <a key={task.href} className="task" href={task.href}>
+            <a key={task.href} className="task" href={task.href} onClick={task.href === '#/check' ? undefined : askForFolderOnArrival}>
               <task.icon size={22} strokeWidth={1.5} aria-hidden />
               <strong>{task.title}</strong>
               <span>{task.body}</span>
